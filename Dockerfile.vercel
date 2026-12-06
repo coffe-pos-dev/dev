@@ -2,8 +2,11 @@ FROM dunglas/frankenphp:1-php8.4-alpine
 
 WORKDIR /app
 
-RUN install-php-extensions pdo_mysql mbstring curl \
-    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+RUN apk add --no-cache ca-certificates \
+    && update-ca-certificates \
+        && install-php-extensions pdo_mysql mbstring curl \
+            && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+                && test -s /etc/ssl/cert.pem
 
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY index.php app.js api.php config.php schema.sql tidb-ca.pem ./

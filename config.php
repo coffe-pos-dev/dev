@@ -2,11 +2,11 @@
 declare(strict_types=1);
 
 // All secrets and connection details are supplied through Vercel Environment Variables.
-$dbHost = getenv('DB_HOST') ?: '';
-$dbPort = getenv('DB_PORT') ?: '3306';
-$dbName = getenv('DB_NAME') ?: '';
-$dbUser = getenv('DB_USER') ?: '';
-$dbPass = getenv('DB_PASS') ?: '';
+$dbHost = getenv('DB_HOST') ?: 'gateway01.ap-southeast-1.prod.aws.tidbcloud.com';
+$dbPort = getenv('DB_PORT') ?: '4000';
+$dbName = getenv('DB_NAME') ?: 'coffee_pos';
+$dbUser = getenv('DB_USER') ?: 'owpRBuB6bbzup2z.root';
+$dbPass = getenv('DB_PASS') ?: '4kmk8B7LdJHlNrV4';
 
 if ($dbHost === '' || $dbName === '' || $dbUser === '') {
     throw new RuntimeException('Database environment variables are not configured.');
@@ -14,24 +14,32 @@ if ($dbHost === '' || $dbName === '' || $dbUser === '') {
 
 $dsn = getenv('DB_DSN') ?: "mysql:host={$dbHost};port={$dbPort};dbname={$dbName};charset=utf8mb4";
 $pdoOptions = [
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    PDO::ATTR_EMULATE_PREPARES => false,
-];
-
-// TiDB Cloud TLS Configuration
-$sslCa = __DIR__ . '/tidb-ca.pem';
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false,
+                
+                    // TiDB Cloud Starter TLS
+                        PDO::MYSQL_ATTR_SSL_CA => '/etc/ssl/cert.pem',
+                            PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => true,
+                            ];// TiDB Cloud Starter TLS Configuration
+$sslCa = '/etc/ssl/cert.pem';
 
 if (!is_readable($sslCa)) {
     throw new RuntimeException(
-            'TiDB CA Certificate not found: ' . $sslCa
+            'System CA certificate not found: ' . $sslCa
                 );
                 }
 
                 $pdoOptions[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+
                 $pdoOptions[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
 
-$pdo = new PDO($dsn, $dbUser, $dbPass, $pdoOptions);
+                $pdo = new PDO(
+                    $dsn,
+                        $dbUser,
+                            $dbPass,
+                                $pdoOptions
+                                );
 
 // PHP's default file sessions are not shared between Vercel instances.
 // Store sessions in MySQL so logins survive cold starts and scale-out.
