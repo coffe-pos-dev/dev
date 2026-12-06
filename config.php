@@ -19,12 +19,17 @@ $pdoOptions = [
     PDO::ATTR_EMULATE_PREPARES => false,
 ];
 
-// Optional TLS for managed MySQL providers.
-$sslCa = getenv('DB_SSL_CA');
-if ($sslCa) {
-    $pdoOptions[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
-    $pdoOptions[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
-}
+// TiDB Cloud TLS Configuration
+$sslCa = __DIR__ . '/tidb-ca.pem';
+
+if (!is_readable($sslCa)) {
+    throw new RuntimeException(
+            'TiDB CA Certificate not found: ' . $sslCa
+                );
+                }
+
+                $pdoOptions[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+                $pdoOptions[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
 
 $pdo = new PDO($dsn, $dbUser, $dbPass, $pdoOptions);
 
